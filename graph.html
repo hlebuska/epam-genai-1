@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Generative AI Terms Graph</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #f8f9fa;
+      }
+      svg {
+        width: 100%;
+        height: 90vh;
+        border: 1px solid #ccc;
+      }
+      .link {
+        stroke: #aaa;
+        stroke-width: 1.5px;
+      }
+      .node circle {
+        fill: #007bff;
+        stroke: #fff;
+        stroke-width: 1.5px;
+      }
+      text {
+        font-size: 12px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Generative AI Relations Graph</h2>
+    <svg></svg>
+
+    <script>
+      // Embedded JSON data (no external fetch)
+      const graph = {
+        nodes: [
+          { id: "Natural Neural Network (NNN)" },
+          { id: "Artificial Neural Network (ANN)" },
+          { id: "Large Language Models (LLMs)" },
+          { id: "Fine-tuning" },
+          { id: "Token" },
+          { id: "Attention Mechanisms" },
+          { id: "Generative AI (GenAI)" },
+          { id: "Deep Learning" },
+          { id: "Statistical Data Connections" },
+          { id: "Image / Video Recognition" },
+          { id: "Speech Synthesis" }
+        ],
+        links: [
+          { source: "Natural Neural Network (NNN)", target: "Artificial Neural Network (ANN)" },
+          { source: "Artificial Neural Network (ANN)", target: "Deep Learning" },
+          { source: "Deep Learning", target: "Generative AI (GenAI)" },
+          { source: "Generative AI (GenAI)", target: "Large Language Models (LLMs)" },
+          { source: "Large Language Models (LLMs)", target: "Token" },
+          { source: "Large Language Models (LLMs)", target: "Attention Mechanisms" },
+          { source: "Large Language Models (LLMs)", target: "Statistical Data Connections" },
+          { source: "Large Language Models (LLMs)", target: "Fine-tuning" },
+          { source: "Generative AI (GenAI)", target: "Image / Video Recognition" },
+          { source: "Generative AI (GenAI)", target: "Speech Synthesis" },
+          { source: "Fine-tuning", target: "Artificial Neural Network (ANN)" },
+          { source: "Attention Mechanisms", target: "Artificial Neural Network (ANN)" }
+        ]
+      };
+
+      const svg = d3.select("svg");
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      const simulation = d3
+        .forceSimulation(graph.nodes)
+        .force(
+          "link",
+          d3
+            .forceLink(graph.links)
+            .id((d) => d.id)
+            .distance(150)
+        )
+        .force("charge", d3.forceManyBody().strength(-400))
+        .force("center", d3.forceCenter(width / 2, height / 2));
+
+      const link = svg
+        .append("g")
+        .attr("stroke", "#999")
+        .attr("stroke-opacity", 0.6)
+        .selectAll("line")
+        .data(graph.links)
+        .join("line")
+        .attr("class", "link");
+
+      const node = svg
+        .append("g")
+        .selectAll("g")
+        .data(graph.nodes)
+        .join("g")
+        .attr("class", "node");
+
+      node
+        .append("circle")
+        .attr("r", 8)
+        .attr("fill", "#007bff")
+        .call(
+          d3
+            .drag()
+            .on("start", dragstarted)
+            .on("drag", dragged)
+            .on("end", dragended)
+        );
+
+      node
+        .append("text")
+        .text((d) => d.id)
+        .attr("x", 12)
+        .attr("y", 3);
+
+      simulation.on("tick", () => {
+        link
+          .attr("x1", (d) => d.source.x)
+          .attr("y1", (d) => d.source.y)
+          .attr("x2", (d) => d.target.x)
+          .attr("y2", (d) => d.target.y);
+
+        node.attr("transform", (d) => `translate(${d.x},${d.y})`);
+      });
+
+      function dragstarted(event, d) {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        d.fx = d.x;
+        d.fy = d.y;
+      }
+
+      function dragged(event, d) {
+        d.fx = event.x;
+        d.fy = event.y;
+      }
+
+      function dragended(event, d) {
+        if (!event.active) simulation.alphaTarget(0);
+        d.fx = null;
+        d.fy = null;
+      }
+    </script>
+  </body>
+</html>
